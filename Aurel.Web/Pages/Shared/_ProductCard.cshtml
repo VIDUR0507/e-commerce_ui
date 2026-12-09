@@ -1,0 +1,25 @@
+@model Product
+<article class="card reveal">
+    <a class="card-media" asp-page="/Shop/Product" asp-route-slug="@Model.Slug" tabindex="-1" aria-hidden="true">
+        <partial name="_ProductMedia" model="new MediaModel(Model)" />
+    </a>
+    <div class="card-body">
+        <p class="eyebrow">@Model.Name.ToUpperInvariant()</p>
+        <h3 class="card-title"><a asp-page="/Shop/Product" asp-route-slug="@Model.Slug">@Model.Descriptor</a></h3>
+        <div class="card-foot">
+            <span class="price">@Money.Format(Model.Price)</span>
+            @if (Model.IsPreorder) { <span class="badge">Pre-order</span> }
+            else if (Model.Stock == 0) { <span class="badge badge-out">Sold out</span> }
+            else if (Model.Stock <= 5) { <span class="badge badge-low">Only @Model.Stock left</span> }
+        </div>
+        @if (Model.Purchasable)
+        {
+            <form method="post" asp-page="/Cart/Index" asp-page-handler="Add" class="quick-add">
+                <input type="hidden" name="slug" value="@Model.Slug" />
+                <input type="hidden" name="finish" value="@Model.Finishes[0].Name" />
+                <input type="hidden" name="qty" value="1" />
+                <button type="submit" class="btn btn-ghost btn-sm">@(Model.IsPreorder ? "Pre-order" : "Add to bag")</button>
+            </form>
+        }
+    </div>
+</article>

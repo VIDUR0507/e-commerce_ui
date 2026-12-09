@@ -1,0 +1,16 @@
+@model MediaModel
+@{ var p = Model.Product; var hex = Model.Hex ?? p.Finishes[0].Hex; }
+@if (p.Images.Count > 0)
+{
+    <div class="photo@(Model.Alt && p.Images.Count > 1 ? " has-alt" : "")">
+        <img class="photo-main" src="@p.Images[0]" alt="@p.Name — @p.Descriptor" loading="@(Model.Eager ? "eager" : "lazy")" decoding="async" />
+        @if (Model.Alt && p.Images.Count > 1)
+        {
+            <img class="photo-alt" src="@p.Images[1]" alt="" loading="lazy" decoding="async" aria-hidden="true" />
+        }
+    </div>
+}
+else
+{
+    <partial name="_ProductArt" model="new ArtModel(p.Kind, hex, p.Name)" />
+}

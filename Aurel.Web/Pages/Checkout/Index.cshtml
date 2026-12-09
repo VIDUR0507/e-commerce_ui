@@ -1,0 +1,104 @@
+@page
+@model Aurel.Web.Pages.Checkout.IndexModel
+@{ ViewData["Title"] = "Checkout"; }
+
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Checkout</p>
+        <h1 class="h1">Almost yours.</h1>
+    </div>
+</section>
+
+<div class="container">
+    @if (Model.OrderError is not null)
+    {
+        <div class="alert" role="alert">@Model.OrderError <a asp-page="/Cart/Index">Review your bag</a></div>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert" role="alert">Please correct the highlighted fields below.</div>
+    }
+
+    <form method="post" class="cart-layout" novalidate>
+        <div class="form-col">
+            <fieldset class="form-section">
+                <legend><span class="num">01</span> Contact</legend>
+                <div class="field">
+                    <label asp-for="Input.Email"></label>
+                    <input asp-for="Input.Email" type="email" autocomplete="email" placeholder="you@example.com" required />
+                    <span asp-validation-for="Input.Email" class="field-error"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+                <legend><span class="num">02</span> Delivery address</legend>
+                <div class="field">
+                    <label asp-for="Input.FullName"></label>
+                    <input asp-for="Input.FullName" autocomplete="name" required />
+                    <span asp-validation-for="Input.FullName" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Input.Phone"></label>
+                    <input asp-for="Input.Phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" required />
+                    <span asp-validation-for="Input.Phone" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Input.Address"></label>
+                    <input asp-for="Input.Address" autocomplete="street-address" required />
+                    <span asp-validation-for="Input.Address" class="field-error"></span>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label asp-for="Input.City"></label>
+                        <input asp-for="Input.City" autocomplete="address-level2" required />
+                        <span asp-validation-for="Input.City" class="field-error"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Input.State"></label>
+                        <input asp-for="Input.State" autocomplete="address-level1" required />
+                        <span asp-validation-for="Input.State" class="field-error"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Input.Pin"></label>
+                        <input asp-for="Input.Pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" required />
+                        <span asp-validation-for="Input.Pin" class="field-error"></span>
+                    </div>
+                </div>
+                <p class="muted fine">Estimated delivery: 3–5 business days (placeholder, pending shipping provider).</p>
+            </fieldset>
+
+            <fieldset class="form-section">
+                <legend><span class="num">03</span> Payment method</legend>
+                <div class="radio-row">
+                    @foreach (var m in new[] { "UPI", "Cards", "Net banking" })
+                    {
+                        <label class="check"><input type="radio" asp-for="Input.PaymentMethod" value="@m" /> @m</label>
+                    }
+                </div>
+                <span asp-validation-for="Input.PaymentMethod" class="field-error"></span>
+                <p class="muted fine">You'll complete payment on your provider's secure page. AUREL never sees or stores card numbers. This build uses a demo gateway — orders are created as “awaiting payment”.</p>
+            </fieldset>
+        </div>
+
+        <aside class="summary" aria-labelledby="co-sum">
+            <h2 id="co-sum" class="eyebrow">Your order</h2>
+            <ul class="summary-items">
+                @foreach (var l in Model.Lines)
+                {
+                    <li>
+                        <span>@l.Product.Name × @l.Qty <span class="muted">(@l.Finish)</span></span>
+                        <span>@Money.Format(l.LineTotal)</span>
+                    </li>
+                    @if (l.Issue is not null) { <li class="field-error">@l.Issue</li> }
+                }
+            </ul>
+            <dl class="summary-rows">
+                <div><dt>Subtotal</dt><dd>@Money.Format(Model.Totals.Subtotal)</dd></div>
+                <div><dt>Delivery</dt><dd>@(Model.Totals.Delivery == 0 ? "Free" : Money.Format(Model.Totals.Delivery))</dd></div>
+                <div class="grand"><dt>Total payable</dt><dd>@Money.Format(Model.Totals.Total)</dd></div>
+            </dl>
+            <button type="submit" class="btn btn-gold btn-wide">Place secure order</button>
+            <a class="link-quiet center" asp-page="/Cart/Index">Back to bag</a>
+        </aside>
+    </form>
+</div>

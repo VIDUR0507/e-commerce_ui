@@ -1,0 +1,125 @@
+@page "/shop/{slug}"
+@model Aurel.Web.Pages.Shop.ProductModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.Name;
+    ViewData["Description"] = p.Description;
+}
+
+<div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a asp-page="/Shop/Index">Shop</a> / <a asp-page="/Shop/Index" asp-route-category="@p.Category">@p.Category</a> / <span aria-current="page">@p.Name</span>
+    </nav>
+
+    <div class="pdp">
+        @if (p.Images.Count > 0)
+        {
+            <div class="gallery" data-gallery>
+                <div class="gallery-main"><img src="@p.Images[0]" alt="@p.Name — @p.Descriptor" data-gallery-main decoding="async" /></div>
+                @if (p.Images.Count > 1)
+                {
+                    <div class="gallery-thumbs">
+                        @for (var i = 0; i < p.Images.Count; i++)
+                        {
+                            <button type="button" class="@(i == 0 ? "active" : null)" data-gallery-thumb="@p.Images[i]" aria-label="Show image @(i + 1) of @p.Images.Count"><img src="@p.Images[i]" alt="" loading="lazy" /></button>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+        <div class="viewer" data-viewer tabindex="0" role="group" aria-label="Product viewer. Use left and right arrow keys to rotate, plus and minus to zoom." data-model="">
+            <div class="viewer-stage" data-viewer-stage>
+                <partial name="_ProductArt" model="new ArtModel(p.Kind, p.Finishes[0].Hex, p.Name)" />
+            </div>
+            <p class="viewer-hint" data-viewer-hint>Drag to rotate · Ctrl + scroll to zoom</p>
+            <div class="viewer-controls">
+                <button type="button" class="btn btn-ghost btn-sm" data-viewer-zoom="-1" aria-label="Zoom out">−</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-viewer-zoom="1" aria-label="Zoom in">+</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-viewer-reset>Reset</button>
+            </div>
+        </div>
+        }
+
+        <div class="pdp-info">
+            <p class="eyebrow">AUREL @p.Category.ToUpperInvariant()</p>
+            <h1 class="h1">@p.Name</h1>
+            <p class="muted">@p.Descriptor</p>
+            <p class="pdp-price">@Money.Format(p.Price)</p>
+            <p class="lead small">@p.Description</p>
+
+            <form id="addForm" method="post" asp-page="/Cart/Index" asp-page-handler="Add">
+                <input type="hidden" name="slug" value="@p.Slug" />
+
+                <fieldset class="finishes">
+                    <legend>Finish: <span data-finish-label>@p.Finishes[0].Name</span></legend>
+                    <div class="swatches">
+                        @for (var i = 0; i < p.Finishes.Count; i++)
+                        {
+                            var f = p.Finishes[i];
+                            <label class="swatch" title="@f.Name">
+                                <input type="radio" name="finish" value="@f.Name" data-hex="@f.Hex" checked="@(i == 0)" />
+                                <span class="swatch-dot" style="background:@f.Hex"></span>
+                                <span class="sr-only">@f.Name</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+
+                <div class="qty-row">
+                    <label for="qty" class="legend">Quantity</label>
+                    <div class="stepper">
+                        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+                        <input id="qty" name="qty" type="number" min="1" max="10" value="1" inputmode="numeric" />
+                        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+                    </div>
+                </div>
+
+                <div class="stock-line">
+                    @if (p.IsPreorder) { <span class="badge">Pre-order — ships when available</span> }
+                    else if (p.Stock == 0) { <span class="badge badge-out">Sold out</span> }
+                    else if (p.Stock <= 5) { <span class="badge badge-low">Only @p.Stock left</span> }
+                    else { <span class="badge badge-ok">In stock</span> }
+                </div>
+
+                <div class="btn-row buy-bar">
+                    <span class="buy-price">@Money.Format(p.Price)</span>
+                    @if (p.Purchasable)
+                    {
+                        <button type="submit" class="btn btn-gold btn-wide">@(p.IsPreorder ? "Pre-order" : "Add to bag")</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-ghost btn-wide" disabled>Sold out</button>
+                    }
+                </div>
+            </form>
+
+            <ul class="assurances">
+                <li>✓ Free delivery over ₹2,500</li>
+                <li>✓ 7-day replacement support</li>
+            </ul>
+
+            <details open>
+                <summary>Specifications</summary>
+                <ul class="spec-list">@foreach (var s in p.Specs) { <li>@s</li> }</ul>
+            </details>
+            <details>
+                <summary>Delivery &amp; returns</summary>
+                <p class="muted">Free delivery on orders over ₹2,500; a flat fee applies below that. 7-day replacement support. Final delivery, warranty and refund terms are pending client confirmation.</p>
+            </details>
+            <details>
+                <summary>Reviews</summary>
+                <p class="muted">No reviews yet. Verified-purchase reviews will appear here once the store is live.</p>
+            </details>
+        </div>
+    </div>
+
+    <section class="section" aria-labelledby="related-h">
+        <h2 id="related-h" class="section-title">You may also like</h2>
+        <div class="product-grid">
+            @foreach (var r in Model.Related) { <partial name="_ProductCard" model="r" /> }
+        </div>
+    </section>
+</div>

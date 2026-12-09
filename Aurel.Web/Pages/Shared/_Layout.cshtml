@@ -1,0 +1,69 @@
+@inject CartService Cart
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0B0D10" />
+    <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " · AUREL" : "AUREL · Premium Electronics & Gadgets")</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "AUREL — technology, refined. Premium audio, wearables and mobile devices.")" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="logo" asp-page="/Index" aria-label="AUREL home">AUREL</a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+                <span class="sr-only">Menu</span><span aria-hidden="true">☰</span>
+            </button>
+            <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+                <a asp-page="/Shop/Index">New arrivals</a>
+                <a asp-page="/Shop/Index" asp-route-category="Audio">Audio</a>
+                <a asp-page="/Shop/Index" asp-route-category="Wearables">Wearables</a>
+                <a asp-page="/Shop/Index" asp-route-category="Mobile">Mobile</a>
+            </nav>
+            <div class="header-actions">
+                <form method="get" asp-page="/Shop/Index" class="search" role="search">
+                    <label class="sr-only" for="site-search">Search products</label>
+                    <input id="site-search" name="q" type="search" placeholder="Search" autocomplete="off" />
+                </form>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="link-quiet" asp-page="/Admin/Dashboard">Admin</a>
+                }
+                <a class="bag-link" asp-page="/Cart/Index" aria-label="Bag, @Cart.Count items">Bag <span class="bag-count">(@Cart.Count)</span></a>
+            </div>
+        </div>
+    </header>
+
+    @if (TempData["Toast"] is string toast)
+    {
+        <div class="toast" role="status" aria-live="polite">@toast</div>
+    }
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <div>
+                <p class="logo small">AUREL</p>
+                <p class="muted">Premium technology, considered.</p>
+            </div>
+            <nav aria-label="Footer" class="footer-nav">
+                <a asp-page="/Shop/Index">Shop</a>
+                <a asp-page="/Cart/Index">Bag</a>
+                <a asp-page="/Account/Login">Staff sign in</a>
+            </nav>
+            <p class="muted fine">Concept storefront. Brand name, products, prices and policies are placeholders pending client approval.</p>
+        </div>
+    </footer>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

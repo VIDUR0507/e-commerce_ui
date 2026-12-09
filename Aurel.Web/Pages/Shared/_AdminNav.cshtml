@@ -1,0 +1,10 @@
+@{ var active = ViewData["Active"] as string; }
+<aside class="admin-nav" aria-label="Admin">
+    <p class="logo small">AUREL</p>
+    <p class="eyebrow">Overview</p>
+    <a asp-page="/Admin/Dashboard" class="@(active == "dashboard" ? "active" : null)">Dashboard</a>
+    <a asp-page="/Admin/Orders" class="@(active == "orders" ? "active" : null)">Orders</a>
+    <a asp-page="/Admin/Products" class="@(active == "products" ? "active" : null)">Products &amp; inventory</a>
+    <a asp-page="/Index">View storefront</a>
+    <form method="post" asp-page="/Account/Logout"><button type="submit" class="link-button">Sign out</button></form>
+</aside>

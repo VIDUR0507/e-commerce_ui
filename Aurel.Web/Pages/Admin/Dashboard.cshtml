@@ -1,0 +1,57 @@
+@page
+@model Aurel.Web.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Active"] = "dashboard";
+    var max = Math.Max(1, Model.Trend.Max(t => t.Amount));
+}
+<div class="container admin">
+    <partial name="_AdminNav" />
+    <div class="admin-main">
+        <h1 class="h1">Dashboard</h1>
+        <p class="muted">Here's what's happening with your store. Seeded sample orders are included until real orders arrive.</p>
+
+        <div class="kpis">
+            <div class="kpi"><p class="eyebrow">Revenue</p><p class="kpi-v">@Money.Format(Model.Revenue)</p></div>
+            <div class="kpi"><p class="eyebrow">Orders</p><p class="kpi-v">@Model.OrderCount</p></div>
+            <div class="kpi"><p class="eyebrow">Open orders</p><p class="kpi-v">@Model.PendingCount</p></div>
+            <div class="kpi"><p class="eyebrow">Low stock</p><p class="kpi-v">@Model.LowStock</p><p class="muted fine">Needs attention</p></div>
+        </div>
+
+        <div class="admin-grid">
+            <section class="panel" aria-labelledby="sales-h">
+                <h2 id="sales-h" class="eyebrow">Sales — last 7 days</h2>
+                <div class="bars" role="img" aria-label="Sales by day">
+                    @foreach (var (day, amount) in Model.Trend)
+                    {
+                        <div class="bar-col">
+                            <div class="bar" style="height:@((int)(amount / max * 100))%" title="@Money.Format(amount)"></div>
+                            <span class="muted fine">@day</span>
+                        </div>
+                    }
+                </div>
+            </section>
+            <section class="panel" aria-labelledby="top-h">
+                <h2 id="top-h" class="eyebrow">Top products</h2>
+                <ul class="summary-items">
+                    @foreach (var (name, amount) in Model.TopProducts) { <li><span>@name</span><span>@Money.Format(amount)</span></li> }
+                </ul>
+            </section>
+        </div>
+
+        <section class="panel" aria-labelledby="recent-h">
+            <h2 id="recent-h" class="eyebrow">Recent orders</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th class="num-col">Total</th></tr></thead>
+                    <tbody>
+                    @foreach (var o in Model.Recent)
+                    {
+                        <tr><td>#@o.Id</td><td>@o.FullName</td><td><span class="status status-@o.Status.ToLowerInvariant()">@o.Status</span></td><td class="num-col">@Money.Format(o.Total)</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>

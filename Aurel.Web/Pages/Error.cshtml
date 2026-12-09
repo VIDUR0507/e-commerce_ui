@@ -1,0 +1,12 @@
+@page "/Error"
+@model Aurel.Web.Pages.ErrorModel
+@{
+    ViewData["Title"] = "Something went wrong";
+    var code = Request.Query["code"].ToString();
+}
+<div class="container empty">
+    <p class="eyebrow">@(code == "404" ? "404" : "Error")</p>
+    <h1 class="h1">@(code == "404" ? "We couldn't find that page." : "Something went wrong.")</h1>
+    <p class="muted">Please try again or head back to the collection.</p>
+    <a class="btn btn-gold" asp-page="/Shop/Index">Browse the collection</a>
+</div>

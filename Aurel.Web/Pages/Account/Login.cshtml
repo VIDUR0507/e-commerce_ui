@@ -1,0 +1,23 @@
+@page
+@model Aurel.Web.Pages.Account.LoginModel
+@{ ViewData["Title"] = "Staff sign in"; }
+
+<div class="container auth">
+    <p class="eyebrow">Staff area</p>
+    <h1 class="h1">Sign in</h1>
+    <form method="post" novalidate>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="alert" role="alert"></div>
+        <div class="field">
+            <label asp-for="Input.Email"></label>
+            <input asp-for="Input.Email" type="email" autocomplete="username" required />
+            <span asp-validation-for="Input.Email" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Password"></label>
+            <input asp-for="Input.Password" autocomplete="current-password" required />
+            <span asp-validation-for="Input.Password" class="field-error"></span>
+        </div>
+        <button class="btn btn-gold btn-wide" type="submit">Sign in</button>
+    </form>
+</div>

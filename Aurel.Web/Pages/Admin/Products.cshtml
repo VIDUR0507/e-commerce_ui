@@ -1,0 +1,39 @@
+@page
+@model Aurel.Web.Pages.Admin.ProductsModel
+@{ ViewData["Title"] = "Products & inventory"; ViewData["Active"] = "products"; }
+<div class="container admin">
+    <partial name="_AdminNav" />
+    <div class="admin-main">
+        <h1 class="h1">Products &amp; inventory</h1>
+        <p class="muted">Stock is held in memory in this build. Add EF Core persistence (see README) to keep changes across restarts.</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th class="num-col">Price</th><th>Stock</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Products)
+                {
+                    <tr>
+                        <td>@p.Name <span class="muted">· @p.Descriptor</span></td>
+                        <td class="fine">@p.Sku</td>
+                        <td>@p.Category</td>
+                        <td class="num-col">@Money.Format(p.Price)</td>
+                        <td>
+                            @if (p.IsPreorder) { <span class="badge">Pre-order</span> }
+                            else
+                            {
+                                <form method="post" asp-page-handler="Stock" class="inline-form">
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <label class="sr-only" for="st-@p.Id">Stock for @p.Name</label>
+                                    <input id="st-@p.Id" class="stock-input" name="stock" type="number" min="0" max="100000" value="@p.Stock" />
+                                    <button class="btn btn-ghost btn-sm" type="submit">Save</button>
+                                    @if (p.Stock <= 5) { <span class="badge badge-low">Low</span> }
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

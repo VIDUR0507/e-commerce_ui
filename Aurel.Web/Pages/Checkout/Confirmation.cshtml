@@ -1,0 +1,31 @@
+@page
+@model Aurel.Web.Pages.Checkout.ConfirmationModel
+@{ ViewData["Title"] = "Order confirmed"; var o = Model.Order; }
+
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Thank you</p>
+        <h1 class="h1">Order @o.Id received.</h1>
+        <p class="lead">We've sent the details to @o.Email. Status: <strong>@o.Status</strong> · Payment: @o.PaymentStatus.</p>
+    </div>
+</section>
+
+<div class="container confirm">
+    <section class="summary">
+        <h2 class="eyebrow">Items</h2>
+        <ul class="summary-items">
+            @foreach (var i in o.Items) { <li><span>@i.Name × @i.Qty <span class="muted">(@i.Finish)</span></span><span>@Money.Format(i.LineTotal)</span></li> }
+        </ul>
+        <dl class="summary-rows">
+            <div><dt>Subtotal</dt><dd>@Money.Format(o.Subtotal)</dd></div>
+            <div><dt>Delivery</dt><dd>@(o.Delivery == 0 ? "Free" : Money.Format(o.Delivery))</dd></div>
+            <div class="grand"><dt>Total</dt><dd>@Money.Format(o.Total)</dd></div>
+        </dl>
+    </section>
+    <section class="summary">
+        <h2 class="eyebrow">Delivering to</h2>
+        <p>@o.FullName<br />@o.Address<br />@o.City, @o.State @o.Pin<br />@o.Phone</p>
+        <p class="muted fine">Payment reference: @o.PaymentReference</p>
+        <a class="btn btn-gold" asp-page="/Shop/Index">Continue shopping</a>
+    </section>
+</div>

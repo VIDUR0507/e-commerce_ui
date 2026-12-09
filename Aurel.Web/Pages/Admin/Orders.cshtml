@@ -1,0 +1,41 @@
+@page
+@model Aurel.Web.Pages.Admin.OrdersModel
+@{ ViewData["Title"] = "Orders"; ViewData["Active"] = "orders"; }
+<div class="container admin">
+    <partial name="_AdminNav" />
+    <div class="admin-main">
+        <h1 class="h1">Orders</h1>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th><th class="num-col">Total</th></tr></thead>
+                <tbody>
+                @foreach (var o in Model.Orders)
+                {
+                    <tr>
+                        <td>#@o.Id @if (o.IsSample) { <span class="badge">sample</span> }</td>
+                        <td>@o.CreatedUtc.ToString("dd MMM yyyy")</td>
+                        <td>@o.FullName<br /><span class="muted fine">@o.Email</span></td>
+                        <td>@string.Join(", ", o.Items.Select(i => $"{i.Name} ×{i.Qty}"))</td>
+                        <td class="fine">@o.PaymentMethod<br /><span class="muted">@o.PaymentStatus</span></td>
+                        <td>
+                            @if (o.Status == "Cancelled") { <span class="status status-cancelled">Cancelled</span> }
+                            else
+                            {
+                                <form method="post" asp-page-handler="Status" class="inline-form">
+                                    <input type="hidden" name="id" value="@o.Id" />
+                                    <label class="sr-only" for="s-@o.Id">Status for @o.Id</label>
+                                    <select id="s-@o.Id" name="status" data-autosubmit>
+                                        @foreach (var s in Model.Statuses) { <option value="@s" selected="@(s == o.Status)">@s</option> }
+                                    </select>
+                                    <noscript><button class="btn btn-ghost btn-sm">Save</button></noscript>
+                                </form>
+                            }
+                        </td>
+                        <td class="num-col">@Money.Format(o.Total)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@page
+@model Aurel.Web.Pages.Cart.IndexModel
+@{ ViewData["Title"] = "Your bag"; }
+
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">Your bag</p>
+        <h1 class="h1">Review your selection</h1>
+    </div>
+</section>
+
+<div class="container">
+@if (Model.Lines.Count == 0)
+{
+    <div class="empty">
+        <h2>Your bag is empty</h2>
+        <p class="muted">Explore the collection and add something you love.</p>
+        <a class="btn btn-gold" asp-page="/Shop/Index">Continue shopping</a>
+    </div>
+}
+else
+{
+    <div class="cart-layout">
+        <ul class="cart-list">
+            @foreach (var l in Model.Lines)
+            {
+                <li class="cart-line">
+                    <a class="cart-thumb" asp-page="/Shop/Product" asp-route-slug="@l.Product.Slug" aria-hidden="true" tabindex="-1">
+                        <partial name="_ProductMedia" model="new MediaModel(l.Product, l.FinishHex, false, false)" />
+                    </a>
+                    <div class="cart-info">
+                        <p class="eyebrow">@l.Product.Name.ToUpperInvariant()</p>
+                        <h2 class="cart-name"><a asp-page="/Shop/Product" asp-route-slug="@l.Product.Slug">@l.Product.Descriptor</a></h2>
+                        <p class="muted">Finish: @l.Finish · @Money.Format(l.Product.Price) each</p>
+                        @if (l.Issue is not null) { <p class="field-error" role="alert">@l.Issue</p> }
+                        <div class="cart-actions">
+                            <form method="post" asp-page-handler="Update" class="inline-form">
+                                <input type="hidden" name="slug" value="@l.Product.Slug" />
+                                <input type="hidden" name="finish" value="@l.Finish" />
+                                <label class="sr-only" for="q-@l.Product.Slug-@l.Finish">Quantity</label>
+                                <div class="stepper">
+                                    <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+                                    <input id="q-@l.Product.Slug-@l.Finish" name="qty" type="number" min="0" max="10" value="@l.Qty" data-autosubmit />
+                                    <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+                                </div>
+                                <noscript><button class="btn btn-ghost btn-sm" type="submit">Update</button></noscript>
+                            </form>
+                            <form method="post" asp-page-handler="Remove" class="inline-form">
+                                <input type="hidden" name="slug" value="@l.Product.Slug" />
+                                <input type="hidden" name="finish" value="@l.Finish" />
+                                <button type="submit" class="link-button">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                    <p class="cart-total">@Money.Format(l.LineTotal)</p>
+                </li>
+            }
+        </ul>
+
+        <aside class="summary" aria-labelledby="summary-h">
+            <h2 id="summary-h" class="eyebrow">Order summary</h2>
+            <dl class="summary-rows">
+                <div><dt>Subtotal</dt><dd>@Money.Format(Model.Totals.Subtotal)</dd></div>
+                <div><dt>Delivery</dt><dd>@(Model.Totals.Delivery == 0 ? "Free" : Money.Format(Model.Totals.Delivery))</dd></div>
+                @if (Model.Totals.Discount > 0) { <div><dt>Discount</dt><dd>−@Money.Format(Model.Totals.Discount)</dd></div> }
+                <div class="grand"><dt>Total</dt><dd>@Money.Format(Model.Totals.Total)</dd></div>
+            </dl>
+            @if (Model.Totals.FreeDeliveryRemaining > 0)
+            {
+                <p class="muted fine">Add @Money.Format(Model.Totals.FreeDeliveryRemaining) more for free delivery.</p>
+            }
+            <a class="btn btn-gold btn-wide" asp-page="/Checkout/Index">Proceed to checkout</a>
+            <a class="link-quiet center" asp-page="/Shop/Index">Continue shopping</a>
+            <p class="muted fine">Prices, stock and totals are re-verified on the server at checkout.</p>
+        </aside>
+    </div>
+}
+</div>

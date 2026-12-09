@@ -1,0 +1,281 @@
+@page
+@inject CatalogService Catalog
+@{
+    ViewData["Title"] = "";
+    var all = Catalog.All();
+    var hero = Catalog.BySlug("studio-one")!;
+    var counts = all.GroupBy(p => p.Category).ToDictionary(g => g.Key, g => g.Count());
+}
+
+@{
+    var bestSellers = Catalog.Featured(4).ToList();
+    var totalBest = bestSellers.Count;
+}
+
+
+<section class="hero" data-hero>
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow fade-up" style="--d:.1s">Creative &amp; precision audio studio</p>
+            <h1 class="split">
+                <span class="line"><span style="--d:.2s">Engineered for</span></span>
+                <span class="line"><span style="--d:.32s">a better</span></span>
+                <span class="line"><span style="--d:.44s">sense of sound.</span></span>
+            </h1>
+            <p class="lead fade-up" style="--d:.7s">Precision audio. Sculpted form. An experience designed around the details that matter.</p>
+            <div class="btn-row fade-up" style="--d:.85s">
+                <a class="btn btn-gold" asp-page="/Shop/Index" asp-route-category="Audio">Discover the range</a>
+                <a class="btn btn-ghost" href="#story">Our design story</a>
+            </div>
+        </div>
+        <div class="hero-visual" data-parallax>
+            <partial name="_ProductMedia" model="new MediaModel(hero, null, true, false)" />
+        </div>
+    </div>
+    <a class="scroll-cue" href="#index" aria-label="Scroll to the collection">
+        @* <span>Scroll</span> *@
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <polyline points="19 12 12 19 5 12"></polyline>
+        </svg>
+    </a>
+</section>
+
+<div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+        @for (var r = 0; r < 2; r++)
+        {
+            <span>Precision audio</span><i>✦</i><span>Considered design</span><i>✦</i><span>Free delivery over ₹2,500</span><i>✦</i><span>7-day replacement support</span><i>✦</i><span>Wearables</span><i>✦</i><span>Mobile</span><i>✦</i>
+        }
+    </div>
+</div>
+
+<section id="index" class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <h2 class="section-title">The collection</h2>
+            <a class="link-gold" asp-page="/Shop/Index">All products →</a>
+        </div>
+        <ul class="work-list" data-work-list>
+            @foreach (var p in all)
+            {
+                <li class="reveal">
+                    <a class="work-row" asp-page="/Shop/Product" asp-route-slug="@p.Slug">
+                        <span class="work-no">0@(p.Id)</span>
+                        <span class="work-name">@p.Name</span>
+                        <span class="work-desc">@p.Descriptor</span>
+                        <span class="work-price">@Money.Format(p.Price)</span>
+                        <span class="work-arrow" aria-hidden="true">→</span>
+                        <span class="work-thumb" aria-hidden="true"><partial name="_ProductMedia" model="new MediaModel(p, null, false, false)" /></span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <h2 class="section-title reveal">Shop by category</h2>
+        <div class="category-grid">
+            @foreach (var (name, kind) in new[] { ("Audio", "headphones"), ("Wearables", "watch"), ("Mobile", "device") })
+            {
+                var sample = all.First(p => p.Category == name);
+                <a class="category-card reveal" asp-page="/Shop/Index" asp-route-category="@name">
+                    <div class="category-art"><partial name="_ProductMedia" model="new MediaModel(sample, null, false, false)" /></div>
+                    <div>
+                        <p class="eyebrow">@name.ToUpperInvariant() · @counts.GetValueOrDefault(name) products</p>
+                        <p class="category-link">Explore the collection <span aria-hidden="true">→</span></p>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@* <section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <h2 class="section-title">Best sellers</h2>
+            <a class="link-gold" asp-page="/Shop/Index">View all →</a>
+        </div>
+        <div class="product-grid stagger">
+            @foreach (var p in Catalog.Featured(4)) { <partial name="_ProductCard" model="p" /> }
+        </div>
+    </div>
+</section> *@
+
+
+<section class="showcase-section" id="best-sellers" data-showcase>
+    <!-- Ambient full-bleed background crossfade layers -->
+    <div class="showcase-backdrop" aria-hidden="true">
+        @for (var i = 0; i < totalBest; i++)
+        {
+            var bgItem = bestSellers[i];
+            var bgImg = bgItem.Images.FirstOrDefault();
+            <div class="showcase-bg-layer @(i == 0 ? "is-active" : "")"
+                 data-bg-index="@i"
+                 style="@(bgImg != null ? $"background-image:url('{bgImg}')" : "")"></div>
+        }
+        <div class="showcase-bg-vignette"></div>
+    </div>
+
+    <div class="container showcase-inner">
+        <!-- Top Split Editorial Header (matching 7bb layout) -->
+        <div class="showcase-header reveal">
+            <div class="showcase-title-col">
+                <p class="eyebrow">BEST SELLERS ON THE BOARD</p>
+                <h2 class="showcase-heading">The sound talks. We stay quiet.</h2>
+            </div>
+
+            <div class="showcase-cta-col">
+                <p class="showcase-sub">A few signature objects, seen up close. Explore the full specifications.</p>
+                <a class="glass-pill-btn" asp-page="/Shop/Index">
+                    <span>EXPLORE THE COLLECTION</span>
+                    <span class="arrow-ne" aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 3D Perspective Stage -->
+        <div class="showcase-stage" role="region" aria-roledescription="carousel" aria-label="Best sellers showcase">
+            @for (var i = 0; i < totalBest; i++)
+            {
+                var p = bestSellers[i];
+                var stateClass = i == 0 ? "is-active" : (i == 1 ? "is-next" : (i == totalBest - 1 ? "is-prev" : "is-hidden"));
+                <article class="showcase-slide @stateClass" data-slide-index="@i">
+                    <!-- Floating Top-Right Pill Badge (like the 'good THEORY' badge in screenshot) -->
+                    <div class="showcase-floating-badge">
+                        <span>@p.Category.ToUpperInvariant()</span>
+                        <small>@Money.Format(p.Price)</small>
+                    </div>
+
+                    <a asp-page="/Shop/Product" asp-route-slug="@p.Slug" class="showcase-card-frame">
+                        <div class="showcase-card-media">
+                            <partial name="_ProductMedia" model="new MediaModel(p, null, i == 0, false)" />
+                        </div>
+                        <div class="showcase-card-overlay">
+                            <span class="showcase-card-desc">@p.Descriptor</span>
+                            <span class="showcase-card-cta">Inspect object ↗</span>
+                        </div>
+                    </a>
+
+                    <!-- Bottom Left Index + Title & Bottom Right Arrow -->
+                    <div class="showcase-caption">
+                        <a asp-page="/Shop/Product" asp-route-slug="@p.Slug" class="showcase-caption-link">
+                            <span class="showcase-num">@((i + 1).ToString("D2"))</span>
+                            <span class="showcase-name">@p.Name</span>
+                        </a>
+                        <a asp-page="/Shop/Product" asp-route-slug="@p.Slug" class="showcase-caption-arrow" aria-label="Open @p.Name">↗</a>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <!-- Bottom Hairline Rule + Circular Arrows & Counter (01 / 04) -->
+        @* <div class="showcase-footer">
+            <div class="showcase-controls">
+                <button type="button" class="circle-nav-btn" data-showcase-prev aria-label="Previous product">←</button>
+                <span class="showcase-counter" data-showcase-counter>01 / @totalBest.ToString("D2")</span>
+                <button type="button" class="circle-nav-btn" data-showcase-next aria-label="Next product">→</button>
+            </div>
+        </div> *@
+
+        <!-- Bottom Hairline Rule + Circular Arrows & Counter (01 / 04) -->
+        <div class="showcase-footer">
+            <div class="showcase-controls">
+                <button type="button" class="circle-nav-btn" data-showcase-prev aria-label="Previous product">←</button>
+                <span class="showcase-counter" data-showcase-counter>01 / @totalBest.ToString("D2")</span>
+                <button type="button" class="circle-nav-btn" data-showcase-next aria-label="Next product">→</button>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+
+<section id="story" class="section section-alt">
+    <div class="container story">
+        <div class="reveal">
+            <p class="eyebrow">Our design story</p>
+            <h2 class="section-title">Technology, refined.</h2>
+        </div>
+        <p class="lead reveal">AUREL pairs restrained form with considered engineering. Every surface, finish and interaction is shaped around clarity, comfort and long-term quality — so the product disappears into your day and the experience stays.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container faq">
+        <h2 class="section-title reveal">Good to know</h2>
+        <div class="faq-list reveal">
+            <details><summary>How fast is delivery?</summary><p class="muted">Standard delivery is estimated at 3–5 business days, free over ₹2,500. Final shipping regions and providers are pending confirmation.</p></details>
+            <details><summary>What if I need to return something?</summary><p class="muted">Every order includes 7-day replacement support. Full return, refund and warranty terms will be published before launch.</p></details>
+            <details><summary>Is payment secure?</summary><p class="muted">Payments are completed on your payment provider's secure page — AUREL never sees or stores card details.</p></details>
+            <details><summary>Can I pre-order upcoming products?</summary><p class="muted">Yes. Items marked Pre-order can be reserved now and ship when available.</p></details>
+        </div>
+    </div>
+</section>
+
+
+@* <script>
+    (function () {
+        const root = document.querySelector('[data-showcase]');
+        if (!root) return;
+
+        const slides = Array.from(root.querySelectorAll('.showcase-slide'));
+        const bgs = Array.from(root.querySelectorAll('.showcase-bg-layer'));
+        const counter = root.querySelector('[data-showcase-counter]');
+        const total = slides.length;
+        if (!total) return;
+
+        let active = 0;
+
+        function render(index) {
+            active = ((index % total) + total) % total;
+            const prevIdx = (active - 1 + total) % total;
+            const nextIdx = (active + 1) % total;
+
+            slides.forEach((slide, i) => {
+                slide.classList.remove('is-active', 'is-prev', 'is-next', 'is-hidden');
+                if (i === active) slide.classList.add('is-active');
+                else if (i === prevIdx) slide.classList.add('is-prev');
+                else if (i === nextIdx) slide.classList.add('is-next');
+                else slide.classList.add('is-hidden');
+            });
+
+            bgs.forEach((bg, i) => {
+                bg.classList.toggle('is-active', i === active);
+            });
+
+            if (counter) {
+                counter.textContent = `${String(active + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+            }
+        }
+
+        window.moveShowcase = function (step) {
+            render(active + step);
+        };
+
+        slides.forEach((slide, i) => {
+            slide.addEventListener('click', (e) => {
+                if (slide.classList.contains('is-prev') || slide.classList.contains('is-next')) {
+                    e.preventDefault();
+                    render(i);
+                }
+            });
+        });
+
+        let touchStartX = 0;
+        root.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].clientX;
+        }, { passive: true });
+
+        root.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 45) render(dx < 0 ? active + 1 : active - 1);
+        }, { passive: true });
+
+        render(0);
+    })();
+</script> *@

@@ -1,0 +1,98 @@
+@page
+@model Aurel.Web.Pages.Shop.IndexModel
+@{
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Category) ? "The collection" : Model.Category;
+}
+
+<section class="page-head">
+    <div class="container">
+        <p class="eyebrow">The collection</p>
+        <h1 class="h1">Technology, refined.</h1>
+        <p class="lead">Thoughtful essentials for sound, time and everyday connection.</p>
+    </div>
+</section>
+
+<div class="container shop-layout">
+    <button type="button" class="btn btn-ghost filter-toggle" data-filter-toggle aria-expanded="false" aria-controls="filters">Filters</button>
+
+    <form id="filters" class="filters" method="get" asp-page="/Shop/Index" aria-label="Filter and sort products">
+        <div class="filters-sheet">
+            <div class="filters-head">
+                <h2 class="eyebrow">Filter by</h2>
+                <button type="button" class="link-button filter-close" data-filter-toggle>Close</button>
+            </div>
+
+            <fieldset>
+                <legend>Category</legend>
+                <label class="check"><input type="radio" name="category" value="" checked="@string.IsNullOrWhiteSpace(Model.Category)" /> All</label>
+                @foreach (var c in Model.Categories)
+                {
+                    <label class="check"><input type="radio" name="category" value="@c" checked="@(string.Equals(Model.Category, c, StringComparison.OrdinalIgnoreCase))" /> @c</label>
+                }
+            </fieldset>
+
+            <fieldset>
+                <legend>Price range (₹)</legend>
+                <div class="price-inputs">
+                    <label class="sr-only" for="min">Minimum price</label>
+                    <input id="min" name="min" type="number" min="0" step="500" placeholder="1,000" value="@Model.Min" />
+                    <span aria-hidden="true">—</span>
+                    <label class="sr-only" for="max">Maximum price</label>
+                    <input id="max" name="max" type="number" min="0" step="500" placeholder="50,000" value="@Model.Max" />
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Availability</legend>
+                <label class="check"><input type="checkbox" name="inStock" value="true" checked="@Model.InStock" /> In stock only</label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Search</legend>
+                <label class="sr-only" for="shop-q">Search</label>
+                <input id="shop-q" name="q" type="search" value="@Model.Q" placeholder="Search products" />
+            </fieldset>
+
+            <div class="btn-row">
+                <button class="btn btn-gold btn-sm" type="submit">Apply</button>
+                @if (Model.HasFilters) { <a class="btn btn-ghost btn-sm" asp-page="/Shop/Index">Clear</a> }
+            </div>
+        </div>
+    </form>
+
+    <section aria-labelledby="results-heading">
+        <div class="results-bar">
+            <h2 id="results-heading" class="muted">@Model.Products.Count @(Model.Products.Count == 1 ? "product" : "products")</h2>
+            <form method="get" asp-page="/Shop/Index" class="sort">
+                <input type="hidden" name="category" value="@Model.Category" />
+                <input type="hidden" name="q" value="@Model.Q" />
+                <input type="hidden" name="min" value="@Model.Min" />
+                <input type="hidden" name="max" value="@Model.Max" />
+                @if (Model.InStock) { <input type="hidden" name="inStock" value="true" /> }
+                <label for="sort" class="muted">Sort</label>
+                <select id="sort" name="sort" data-autosubmit>
+                    <option value="" selected="@string.IsNullOrEmpty(Model.Sort)">Featured</option>
+                    <option value="price-asc" selected="@(Model.Sort == "price-asc")">Price: low to high</option>
+                    <option value="price-desc" selected="@(Model.Sort == "price-desc")">Price: high to low</option>
+                    <option value="name" selected="@(Model.Sort == "name")">Name</option>
+                </select>
+                <noscript><button class="btn btn-ghost btn-sm" type="submit">Sort</button></noscript>
+            </form>
+        </div>
+
+        @if (Model.Products.Count == 0)
+        {
+            <div class="empty">
+                <h3>No products match your filters</h3>
+                <p class="muted">Try widening the price range or clearing filters.</p>
+                <a class="btn btn-gold" asp-page="/Shop/Index">Clear filters</a>
+            </div>
+        }
+        else
+        {
+            <div class="product-grid">
+                @foreach (var p in Model.Products) { <partial name="_ProductCard" model="p" /> }
+            </div>
+        }
+    </section>
+</div>
